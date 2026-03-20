@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CC는 절대 안 해!! 💀</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  background: #1a1a2e;
+  color: #191919;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 932px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+}
+
+.page {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.page.active {
+  display: flex;
+}
+
+.overlay {
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 200;
+}
+.overlay.open {
+  display: flex;
+}
+
+.page-header {
+  padding: 50px 20px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+.header-icons { display: flex; gap: 18px; font-size: 18px; }
+
+.page-scroll { flex: 1; overflow-y: auto; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
+
+.my-profile { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid #f2f2f2; }
+.my-avatar {
+  width: 52px; height: 52px; border-radius: 18px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 18px;
+  margin-right: 14px; flex-shrink: 0;
+}
+.section-title { font-size: 11px; color: #999; padding: 12px 20px 6px; }
+.friend-item { display: flex; padding: 11px 20px; align-items: center; cursor: pointer; }
+.friend-item:active { background: #f8f8f8; }
+.f-avatar {
+  width: 46px; height: 46px; border-radius: 16px;
+  margin-right: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 17px;
+}
+.friend-info { flex: 1; overflow: hidden; }
+.friend-name { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.friend-status { font-size: 11px; color: #aaa; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-badge { border: 1px solid #4caf50; color: #4caf50; font-size: 10px; padding: 2px 8px; border-radius: 12px; white-space: nowrap; flex-shrink: 0; }
+.char-badge { font-size: 10px; padding: 1px 7px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+.badge-classmate { background: #fff3cd; color: #856404; }
+.badge-senior    { background: #d1ecf1; color: #0c5460; }
+.badge-club      { background: #d4edda; color: #155724; }
+.badge-junior    { background: #fde8e8; color: #842029; }
+
+.tab-menu { display: flex; gap: 7px; overflow-x: auto; padding: 6px 20px 2px; scrollbar-width: none; flex-shrink: 0; }
+.tab-menu::-webkit-scrollbar { display: none; }
+.tab-item { padding: 6px 14px; border-radius: 20px; font-size: 13px; background: #f3f3f3; color: #666; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+.tab-item.active { background: #191919; color: #fff; }
+.chat-item { display: flex; padding: 14px 20px; align-items: center; cursor: pointer; border-bottom: 1px solid #f7f7f7; }
+.chat-item:active { background: #f8f8f8; }
+.c-avatar { width: 54px; height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.chat-info-area { flex: 1; margin-left: 14px; overflow: hidden; }
+.chat-name-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.chat-name { font-size: 15px; font-weight: 600; }
+.chat-time { font-size: 11px; color: #bbb; }
+.chat-msg-row { display: flex; justify-content: space-between; align-items: center; }
+.chat-last-msg { font-size: 13px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78%; }
+.unread-badge { background: #ff4d4d; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; flex-shrink: 0; }
+
+#chat-room { background: #abc1d1; }
+.room-header {
+  padding: 50px 15px 12px; background: rgba(171,193,209,0.97);
+  display: flex; align-items: center; flex-shrink: 0;
+}
+.room-back { cursor: pointer; font-size: 22px; margin-right: 10px; padding: 4px 8px; }
+.room-title { font-size: 16px; font-weight: 700; flex: 1; }
+.room-icons { display: flex; gap: 16px; font-size: 17px; }
+.chat-content { flex: 1; overflow-y: auto; padding: 15px 14px; display: flex; flex-direction: column; gap: 10px; }
+.date-divider { align-self: center; background: rgba(0,0,0,0.15); color: rgba(255,255,255,0.9); font-size: 11px; padding: 4px 14px; border-radius: 14px; margin: 10px 0 4px; }
+.read-divider { align-self: center; background: rgba(255,255,255,0.5); color: #555; font-size: 11px; padding: 3px 14px; border-radius: 14px; margin: 5px 0; }
+.msg-left  { display: flex; max-width: 80%; align-items: flex-end; align-self: flex-start; }
+.msg-right { display: flex; max-width: 80%; align-items: flex-end; align-self: flex-end; flex-direction: row-reverse; }
+.msg-p-img { width: 38px; height: 38px; border-radius: 14px; margin-right: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; flex-shrink: 0; align-self: flex-start; }
+.bubble-wrap { display: flex; flex-direction: column; }
+.sender-name { font-size: 11px; color: rgba(255,255,255,0.85); margin-bottom: 3px; font-weight: 500; }
+.bubble { padding: 9px 12px; font-size: 14px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.1); word-break: break-word; }
+.bubble-left  { background: #fff; border-radius: 3px 14px 14px 14px; }
+.bubble-right { background: #fee500; border-radius: 14px 3px 14px 14px; }
+.msg-time { font-size: 10px; color: rgba(255,255,255,0.75); margin: 0 5px; white-space: nowrap; }
+.chat-input-area { background: #fff; padding: 10px 15px 30px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.input-box { flex: 1; background: #f5f5f5; border: none; border-radius: 22px; padding: 10px 16px; font-size: 14px; outline: none; font-family: inherit; }
+.input-send { background: #fee500; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+
+#profile-detail { background: #848b94; color: #fff; }
+.profile-close { padding: 50px 20px 10px; font-size: 22px; cursor: pointer; flex-shrink: 0; }
+.profile-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.big-avatar { width: 90px; height: 90px; border-radius: 30px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: #fff; }
+.big-name { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.big-status { font-size: 13px; opacity: 0.8; margin-top: 8px; text-align: center; padding: 0 40px; line-height: 1.5; }
+.profile-footer { border-top: 1px solid rgba(255,255,255,0.2); padding: 28px 0; display: flex; justify-content: center; gap: 50px; flex-shrink: 0; }
+.p-btn { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11px; cursor: pointer; }
+.p-btn-icon { font-size: 26px; }
+
+.eta-header-inner { padding: 50px 16px 0; background: #e5172c; flex-shrink: 0; }
+.eta-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.eta-logo { font-size: 20px; font-weight: 700; color: #fff; }
+.eta-logo-sub { font-size: 11px; font-weight: 400; opacity: 0.85; margin-left: 6px; }
+.eta-header-icons { display: flex; gap: 16px; font-size: 17px; color: rgba(255,255,255,0.9); }
+.eta-tabs { display: flex; }
+.eta-tab { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; color: rgba(255,255,255,0.7); cursor: pointer; border-bottom: 2px solid transparent; }
+.eta-tab.active { color: #fff; border-bottom-color: #fff; font-weight: 600; }
+.eta-body { flex: 1; overflow-y: auto; background: #f7f7f7; }
+.eta-post { background: #fff; border-bottom: 1px solid #efefef; padding: 14px 16px; cursor: pointer; }
+.eta-post:active { background: #fafafa; }
+.eta-post-board { font-size: 10px; color: #e5172c; font-weight: 600; margin-bottom: 4px; }
+.eta-post-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; color: #111; }
+.eta-post-preview { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+.eta-post-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #bbb; }
+.meta-like { color: #e5172c; }
+
+#eta-detail { background: #fff; z-index: 300; }
+.eta-detail-header { padding: 50px 16px 12px; background: #e5172c; display: flex; align-items: center; flex-shrink: 0; }
+.eta-detail-back { color: #fff; font-size: 22px; cursor: pointer; margin-right: 10px; }
+.eta-detail-board-label { color: rgba(255,255,255,0.9); font-size: 15px; font-weight: 600; }
+.eta-detail-body { flex: 1; overflow-y: auto; padding-bottom: 70px; }
+.eta-detail-post { padding: 16px 16px 14px; border-bottom: 6px solid #f5f5f5; }
+.eta-detail-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+.eta-detail-info { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #bbb; margin-bottom: 14px; }
+.dot-sep { width: 3px; height: 3px; background: #ddd; border-radius: 50%; display: inline-block; }
+.eta-detail-content { font-size: 14px; color: #333; line-height: 1.8; }
+.eta-detail-actions { display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2f2f2; }
+.eta-action-btn { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #aaa; cursor: pointer; padding: 6px 12px; border: 1px solid #eee; border-radius: 20px; }
+.eta-action-btn.liked { color: #e5172c; border-color: #ffd0d0; }
+.comments-section { padding: 12px 16px 20px; }
+.comments-title { font-size: 13px; font-weight: 600; color: #888; margin-bottom: 10px; }
+.comment-item { padding: 10px 0; border-bottom: 1px solid #f7f7f7; }
+.comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.comment-author { font-size: 12px; font-weight: 600; color: #444; }
+.comment-time { font-size: 10px; color: #ccc; }
+.comment-text { font-size: 13px; color: #333; line-height: 1.55; }
+.comment-actions { display: flex; gap: 12px; margin-top: 5px; }
+.comment-action { font-size: 11px; color: #bbb; cursor: pointer; }
+.comment-like { font-size: 11px; color: #e5172c; }
+.reply-item { margin-left: 16px; padding: 8px 0 4px 12px; border-left: 2px solid #f0f0f0; margin-top: 6px; }
+.eta-comment-input {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: #fff; padding: 10px 14px 20px;
+  border-top: 1px solid #eee;
+  display: flex; gap: 10px; align-items: center;
+}
+.eta-comment-box { flex: 1; background: #f5f5f5; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; outline: none; font-family: inherit; }
+
+.nav-bar {
+  height: 65px; border-top: 1px solid #ebebeb;
+  display: flex; justify-content: space-around; align-items: center;
+  background: #fff; flex-shrink: 0; position: relative; z-index: 10;
+}
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; opacity: 0.3; position: relative; }
+.nav-item.active { opacity: 1; }
+.nav-icon-wrap { font-size: 22px; position: relative; }
+.nav-label { font-size: 10px; font-weight: 500; color: #333; }
+.nav-dot { position: absolute; top: -3px; right: -10px; background: #ff4d4d; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- 친구 페이지 -->
+  <div id="page-friend" class="page active">
+    <div class="page-header">
+      <div class="header-top">
+        <div class="header-title">친구</div>
+        <div class="header-icons"><span>🔍</span><span>👤+</span><span>⚙️</span></div>
+      </div>
+    </div>
+    <div class="page-scroll">
+      <div class="my-profile">
+        <div class="my-avatar">나</div>
+        <div class="friend-info">
+          <div class="friend-name">경영학과 26학번 (나)</div>
+          <div class="friend-status">CC는 절대 안 해!! 🙅‍♀️ 언니한테 배운 인생 교훈</div>
+        </div>
+      </div>
+      <div class="section-title">친구 8</div>
+      <div id="friend-list"></div>
+    </div>
+  </div>
+
+  <!-- 채팅 목록 페이지 -->
+  <div id="page-chat" class="page">
+    <div class="page-header">
+      <div class="header-top">
+        <div class="header-title">채팅</div>
+        <div class="header-icons"><span>🔍</span><span>💬+</span><span>⚙️</span></div>
+      </div>
+      <div class="tab-menu">
+        <div class="tab-item active">전체</div>
+        <div class="tab-item">동기 <span style="color:#ff4d4d;font-weight:700;">99</span></div>
+        <div class="tab-item">선배</div>
+        <div class="tab-item">📌고정</div>
+        <div class="tab-item">보관함</div>
+      </div>
+    </div>
+    <div class="page-scroll" id="chat-list"></div>
+  </div>
+
+  <!-- 에브리타임 페이지 -->
+  <div id="page-eta" class="page">
+    <div class="eta-header-inner">
+      <div class="eta-title-row">
+        <div class="eta-logo">에브리타임 <span class="eta-logo-sub">우리 학교 커뮤니티</span></div>
+        <div class="eta-header-icons"><span>🔔</span><span>🔍</span></div>
+      </div>
+      <div class="eta-tabs">
+        <div class="eta-tab active"  id="etab-hot"  onclick="switchEtaTab('hot')">HOT 게시판</div>
+        <div class="eta-tab"         id="etab-free" onclick="switchEtaTab('free')">자유게시판</div>
+        <div class="eta-tab"         id="etab-ask"  onclick="switchEtaTab('ask')">질문게시판</div>
+      </div>
+    </div>
+    <div class="eta-body" id="eta-body"></div>
+  </div>
+
+  <!-- 채팅방 오버레이 -->
+  <div id="chat-room" class="overlay">
+    <div class="room-header">
+      <span class="room-back" onclick="closeOverlay('chat-room')">〈</span>
+      <span id="room-title" class="room-title"></span>
+      <div class="room-icons"><span>🔍</span><span>☰</span></div>
+    </div>
+    <div class="chat-content" id="chat-messages"></div>
+    <div class="chat-input-area">
+      <span style="font-size:22px;color:#999;">+</span>
+      <input type="text" class="input-box" placeholder="메시지를 입력하세요">
+      <span style="font-size:20px;">🙂</span>
+      <button class="input-send">▶</button>
+    </div>
+  </div>
+
+  <!-- 프로필 오버레이 -->
+  <div id="profile-detail" class="overlay">
+    <span class="profile-close" onclick="closeOverlay('profile-detail')">✕</span>
+    <div class="profile-main">
+      <div id="p-avatar" class="big-avatar"></div>
+      <div id="p-name"   class="big-name"></div>
+      <div id="p-status" class="big-status"></div>
+    </div>
+    <div class="profile-footer">
+      <div class="p-btn" onclick="openChatFromProfile()"><div class="p-btn-icon">💬</div><span>1:1 채팅</span></div>
+      <div class="p-btn"><div class="p-btn-icon">📞</div><span>통화하기</span></div>
+      <div class="p-btn"><div class="p-btn-icon">⋯</div><span>더보기</span></div>
+    </div>
+  </div>
+
+  <!-- 에타 상세 오버레이 -->
+  <div id="eta-detail" class="overlay" style="background:#fff;">
+    <div class="eta-detail-header">
+      <span class="eta-detail-back" onclick="closeOverlay('eta-detail')">〈</span>
+      <span class="eta-detail-board-label" id="eta-detail-board"></span>
+    </div>
+    <div class="eta-detail-body" id="eta-detail-body" style="position:relative;"></div>
+    <div class="eta-comment-input">
+      <input class="eta-comment-box" type="text" placeholder="댓글을 입력하세요...">
+      <span style="font-size:22px;cursor:pointer;">📤</span>
+    </div>
+  </div>
+
+  <!-- 하단 내비 -->
+  <nav class="nav-bar">
+    <div id="nav-friend" class="nav-item active" onclick="switchTab('friend')">
+      <div class="nav-icon-wrap">👤</div>
+      <div class="nav-label">친구</div>
+    </div>
+    <div id="nav-chat" class="nav-item" onclick="switchTab('chat')">
+      <div class="nav-icon-wrap">💬<span class="nav-dot">17</span></div>
+      <div class="nav-label">채팅</div>
+    </div>
+    <div id="nav-eta" class="nav-item" onclick="switchTab('eta')">
+      <div class="nav-icon-wrap">📋<span class="nav-dot" style="font-size:8px;padding:1px 3px;">N</span></div>
+      <div class="nav-label">에타</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon-wrap">⋯</div>
+      <div class="nav-label">더보기</div>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+const characters = [
+  { id:'geon', name:'유건우', badgeText:'소꿉친구', badgeClass:'badge-classmate',
+    color:'#5c8a3c', initial:'유',
+    status:'너 CC 안 한다며? 근데 왜 요즘 꾸미고 다니냐 ㅋㅋ',
+    music:'오래된 노래 - 스탠딩 에그',
+    unread:3, lastTime:'오전 8:30', preview:'야 강의실 앞인데 너 어디야',
+    history:[
+      {type:'left', text:'야, 너 수강신청 올클함? ㅋㅋㅋ 서버 터졌던데', time:'어제'},
+      {type:'right',text:'그니까 미친. 나 빌어먹을 교양 하나 빼고 다 광탈 ㅠㅠ', time:'어제'},
+      {type:'left', text:'ㅋㅋㅋㅋ 에휴. 내가 그럴 줄 알고 네 거까지 일단 잡아둠. 밥 사냐?', time:'어제'},
+      {type:'right',text:'헐 대박 ㅠㅠㅠㅠ 진짜??? 건우님 충성충성', time:'어제'},
+    ],
+    newMsgs:[
+      {text:'됐고, 일어났으면 답장 좀 해라', time:'오전 8:21'},
+      {text:'너 좋아하는 연유라떼 샀는데 너 어디야', time:'오전 8:26'},
+      {text:'야 강의실 앞인데 너 어디냐', time:'오전 8:30'},
+    ]},
+  { id:'jihun', name:'서지훈', badgeText:'과 선배', badgeClass:'badge-senior',
+    color:'#1a3a6e', initial:'서',
+    status:'안녕하세요. 학생회 관련 문의사항은 DM으로.',
+    music:'ESPRESSO - Sabrina Carpenter',
+    unread:2, lastTime:'오전 10:15', preview:'이따 시간 되면 학생회관 쪽으로 잠깐 올 수 있어요?',
+    history:[
+      {type:'left', text:'후배님, 학회비 관련 서류 전달해드려야 하는데요~', time:'어제'},
+      {type:'right',text:'아 네! 언제가 편하세요?', time:'어제'},
+      {type:'left', text:'내일 1교시 수업 있죠? 끝나고 카페에서 제가 커피 한 잔 살게요. 괜찮을까요?', time:'어제'},
+      {type:'right',text:'헉 네네! 제가 사야 하는데.. 감사합니다 선배님!', time:'어제'},
+    ],
+    newMsgs:[
+      {text:'오늘 날씨가 꽤 쌀쌀하네요. 옷 따뜻하게 입고 나왔어요?', time:'오전 10:12'},
+      {text:'이따 수업 끝나고 학생회관 1층 카페로 오면 돼요. 기다릴게요.', time:'오전 10:15'},
+    ]},
+  { id:'yunjae', name:'도윤재', badgeText:'동아리 선배', badgeClass:'badge-club',
+    color:'#2c2c2c', initial:'도',
+    status:'달빛아래 이번 주 금요일 공연. 오고 싶으면 와.',
+    music:'밤양갱 - 비비',
+    unread:1, lastTime:'오전 2:17', preview:'너 들으면 생각나는 곡 찾았어. 들어봐',
+    history:[
+      {type:'left', text:'동아리 이번 달 나오긴 할 거야?', time:'3일 전'},
+      {type:'right',text:'나가야하는데... 과제가 좀 밀려서ㅠ', time:'3일 전'},
+      {type:'left', text:'유령 부원은 제명이야. 알지?', time:'3일 전'},
+    ],
+    newMsgs:[
+      {text:'네 생각나는 곡 찾았어. 들어봐', time:'오전 2:17'},
+      {text:'🎵 [달빛아래_demo_track2.mp3]', time:'오전 2:18'},
+    ]},
+  { id:'taeo', name:'진태오', badgeText:'교양 동기', badgeClass:'badge-junior',
+    color:'#c94b2b', initial:'진',
+    status:'오늘도 득근!! 💪 누나 응원해줘요',
+    music:'응원해 - 버스커 버스커',
+    unread:4, lastTime:'오전 7:45', preview:'누나!! 오늘 농구 경기 보러 오실 수 있어요?!',
+    history:[
+      {type:'left', text:'누나!! 오늘 1교시 오죠?? 저 누나 보고 싶어서 일찍 왔는데! 😆', time:'어제'},
+      {type:'right',text:'응 가고 있어 ㅋㅋㅋㅋ', time:'어제'},
+      {type:'left', text:'헤헤 같이 앉아도 되죠?! 😆', time:'어제'},
+    ],
+    newMsgs:[
+      {text:'누나 좋은 아침이에요!! ☀️', time:'오전 7:40'},
+      {text:'저 오늘 오후에 농구 경기 있는데', time:'오전 7:43'},
+      {text:'누나 오면 저 진짜 날아다닐 것 같아요!! 🥺', time:'오전 7:44'},
+      {text:'누나!! 오실 거죠?! 응!? 😁', time:'오전 7:45'},
+    ]},
+  { id:'sora', name:'김소라 (동기)', color:'#e91e63', initial:'김',
+    status:'다이어트는 내일부터 🍕',
+    unread:5, lastTime:'오전 9:55', preview:'야 너 서지훈 선배한테 연락 왔지??',
+    history:[
+      {type:'left', text:'야 서지훈 선배 실물 실화냐? 나 방금 안구 정화됨', time:'어제'},
+      {type:'right',text:'ㅋㅋㅋㅋ 너도 그 선배 팬이야?', time:'어제'},
+    ],
+    newMsgs:[
+      {text:'야 뭐냐. 방금 선배가 너 지나가는데 눈 못 떼던데??', time:'오전 9:50'},
+      {text:'설마... 너 서지훈 선배랑 따로 연락해??', time:'오전 9:51'},
+      {text:'ㅁㅊ 나한테 솔직하게 말해봐', time:'오전 9:52'},
+      {text:'다 알고 있음 ㅋㅋㅋ', time:'오전 9:53'},
+      {text:'야!!!! 죽었냐???? 카톡 읽씹 실화냐고!!!!', time:'오전 10:55'},
+    ]},
+  { id:'hyunwoo', name:'박현우 (동기)', color:'#607d8b', initial:'박',
+    status:'취업 준비 중... 😩', unread:0, lastTime:'어제',
+    preview:'야 내일 1교시 진짜 가야 해??',
+    history:[
+      {type:'left', text:'야 내일 1교시 진짜 가야 해??', time:'어제'},
+      {type:'right',text:'출석 빡세던데 가야 할 것 같은데ㅠ', time:'어제'},
+    ], newMsgs:[]},
+  { id:'group_26', name:'경영 26학번 동기방 👥', color:'#333', initial:'경',
+    unread:99, lastTime:'오전 10:02', preview:'도서관 4층 자리 있냐',
+    history:[
+      {type:'left', text:'오늘 1교시 교수님 진짜 무서웠음', sender:'이동현'},
+      {type:'left', text:'ㄹㅇ 질문 하나 틀렸다고 그 표정이 뭐냐', sender:'최민지'},
+    ],
+    newMsgs:[
+      {text:'야 도서관 4층 자리 있냐', sender:'이동현', time:'오전 10:00'},
+      {text:'없음 ㅠ 3층도 만석', sender:'최민지', time:'오전 10:01'},
+      {text:'경영관 라운지도 가득참', sender:'박준서', time:'오전 10:02'},
+    ]},
+  { id:'group_sc', name:'학생회 공지 📢', color:'#1a237e', initial:'학',
+    unread:3, lastTime:'오전 9:01', preview:'[공지] 3월 축제 기획단 모집 (~3/20)',
+    history:[
+      {type:'left', text:'[공지] 봄 학기 환영회 일정 안내', sender:'서지훈(부회장)', time:'3일 전'},
+    ],
+    newMsgs:[
+      {text:'[공지] 3월 축제 기획단 모집 (~3/20)', sender:'서지훈(부회장)', time:'오전 9:00'},
+      {text:'관심 있는 분들은 신청 폼 작성해주세요~', sender:'서지훈(부회장)', time:'오전 9:01'},
+    ]},
+];
+
+const etaPosts = {
+  hot:[
+    { id:'h1', board:'HOT 게시판',
+      title:'경영학과 소꿉친구 남자 고백 받을 것 같은데 어떡하지',
+      preview:'15년지기인데 요즘 뭔가 이상함.. 눈빛이 달라진 것 같고 자꾸 챙겨주려 하고..',
+      content:'경영학과 2학년인데 소꿉친구 남자랑 같은 과야\n\n15년 넘게 걍 친구였는데 요즘 뭔가 이상한 것 같아서\n걔가 자꾸 밥 같이 먹자고 하고 강의실 앞에서 기다리고\n연유라떼 사다 놓고 그러거든??\n\n이게 그냥 친구로서 챙겨주는 건지 아님 진짜 뭔가 있는 건지 모르겠어\n\n근데 나 CC 절대 안 하려고 했거든.. 언니 트라우마 때문에..\n같은 과 남자랑 사귀면 헤어졌을 때 어떡하냐고\n\n어떻게 해야 함?? 도움줘',
+      author:'익명', time:'10분 전', views:342, likes:89, commentCount:4,
+      comments:[
+        { author:'익명', time:'9분 전', text:'연유라떼 사다 놓은 남자가 그냥 친구일 리가 없잖아 ㅋㅋㅋㅋ 걔 완전 좋아하는 거임', likes:34,
+          replies:[{author:'익명',time:'8분 전',text:'ㄹㅇ 연유라떼가 그냥 나오냐 걔 취향 파악하고 사온 거잖아'},{author:'글쓴이',time:'7분 전',text:'... 그게 그런 의미였나 나 진짜 몰랐음'}]},
+        { author:'익명', time:'8분 전', text:'같은 과 CC 위험한 거 맞음 근데 15년 지기면 그것도 고려해봐야 함. 어차피 헤어져도 서로 안 볼 수도 없잖아', likes:22, replies:[]},
+        { author:'익명', time:'6분 전', text:'야 CC 아니어도 이미 학연 있는 거 아니냐 ㅋㅋ 소꿉친구면 더하지', likes:45,
+          replies:[{author:'익명',time:'5분 전',text:'ㅋㅋㅋㅋㅋ 이 댓글이 팩트임'},{author:'글쓴이',time:'4분 전',text:'아 진짜... 이걸 이렇게 보면 어떡하냐ㅠ'}]},
+        { author:'익명', time:'3분 전', text:'일단 본인 마음이 어떤지가 중요함. 걔가 좋아? 아니야?', likes:18,
+          replies:[{author:'글쓴이',time:'2분 전',text:'...그게 나도 모르겠어서ㅠ'}]}
+      ]},
+    { id:'h2', board:'HOT 게시판',
+      title:'학생회 부회장 서지훈 선배 실물 봤는데',
+      preview:'학교 홈페이지 사진이랑 실물이랑 격차가 왜 이렇게 큰 거냐...',
+      content:'오늘 학생회 행사 도우미로 갔다가 서지훈 선배 처음 봤는데\n\n사진으로만 봤을 때도 잘생겼다 했는데 실물은 진짜 차원이 다름\n\n키 크고 셔츠 입고 향수 뭐 쓰는지 지나갈 때 스치는 향이 진짜..\n\n근데 더 충격적인 건 후배들한테도 존댓말 쓰고 함부로 반말 안 씀\n이 사람 진짜임??\n\n신입생 나 학교생활 열심히 해야겠다는 동기부여 생겼음',
+      author:'익명', time:'1시간 전', views:891, likes:234, commentCount:3,
+      comments:[
+        { author:'익명', time:'58분 전', text:'저도 저번에 봤는데 진짜 사람 맞나 싶었음. 미소가 너무 따뜻해서 당황했다', likes:67,
+          replies:[{author:'익명',time:'55분 전',text:'거기다가 목소리도 미쳤잖아요.. 나긋나긋한데 힘이 있음'}]},
+        { author:'익명', time:'45분 전', text:'학생회 행사 때 물 직접 챙겨주고 감사합니다까지 하더라 진짜 저런 사람이 실존하는구나 싶었음', likes:89, replies:[]},
+        { author:'익명', time:'30분 전', text:'근데 어떤 여자애랑 기다리면서 웃고있는 거 봤다는 목격담 있던데 ㅋㅋ 짝녀 있는 거 아니냐', likes:112,
+          replies:[{author:'익명',time:'28분 전',text:'진짜요?? 누구누구'},{author:'익명',time:'25분 전',text:'경영 25학번이라는 얘기 있던데'},{author:'익명',time:'20분 전',text:'미친 부러워 ㅋㅋㅋ'}]}
+      ]}
+  ],
+  free:[
+    { id:'f1', board:'자유게시판',
+      title:'도서관 4층 자리 맡아놓고 3시간 째 안 오는 사람 진짜',
+      preview:'책이랑 파우치만 올려놓고 없어... 이거 좀 치워도 되냐',
+      content:'아니 도서관 4층 창가 자리인데\n책이랑 파우치 올려놓고 3시간째 아무도 안 오고 있거든요\n\n이거 좀 치워도 되나요?? 눈치 보여서\n\n도서관 자리 맡아두기 진짜 없어지면 안 되나요\n시험 기간도 아닌데 이러면 안 되지 않음??',
+      author:'익명', time:'2시간 전', views:423, likes:156, commentCount:3,
+      comments:[
+        { author:'익명', time:'1시간 전', text:'30분 이상 비워두면 치워도 됩니다 정책상', likes:78,
+          replies:[{author:'글쓴이',time:'55분 전',text:'그렇군요 감사합니다 치울게요'}]},
+        { author:'익명', time:'50분 전', text:'ㅋㅋㅋ 가방만 두고 카페 간 거 아님? 진짜 있는 사람들 있어', likes:43, replies:[]},
+        { author:'익명', time:'40분 전', text:'저 그거 제 자리인데 잠깐 편의점 다녀왔는데 없어졌어요ㅠㅠ', likes:12,
+          replies:[{author:'익명',time:'38분 전',text:'ㅋㅋㅋㅋ 드라마 같은 상황이네'},{author:'글쓴이',time:'35분 전',text:'헉 죄송합니다 저 옆에 앉았어요ㅠ'}]}
+      ]},
+    { id:'f2', board:'자유게시판',
+      title:'밴드동아리 달빛아래 도윤재 씨 노래 진짜 미쳤음',
+      preview:'어제 버스킹 가다가 우연히 들었는데 그냥 지나치지 못했다',
+      content:'어제 학교 앞 카페거리 지나가다가 버스킹 하는 거 봤는데\n달빛아래라는 밴드였는데 보컬 남자분 목소리가 진짜..\n\n낮고 나른한 목소리인데 가사가 되게 감성적이더라고\n특히 마지막 곡이 뭔가 누군가를 그리워하는 노래 같았는데\n그게 너무 좋아서 한 시간 넘게 거기 서 있었음\n\n혹시 그 분 sns 아는 사람?? 신곡 올리면 듣고 싶어서',
+      author:'익명', time:'어제', views:687, likes:201, commentCount:3,
+      comments:[
+        { author:'익명', time:'어제', text:'도윤재 씨 인스타 @moonlightband_yjae 임. 근데 잘 안 올리긴 해요', likes:88, replies:[]},
+        { author:'익명', time:'어제', text:'마지막 곡 제목 물어봤는데 "아직 못 다 쓴 노래"래요 ㅠㅠ 누군가를 위해 쓰고 있는 노래라고', likes:134,
+          replies:[{author:'익명',time:'어제',text:'ㅠㅠㅠ 이 정보에 심장이 왜 아프냐'},{author:'익명',time:'어제',text:'그 누군가가 듣기나 하는지ㅠ'}]},
+        { author:'익명', time:'어제', text:'실음과 3학년인데 과에서도 조용조용한 스타일이에요. 근데 무대 서면 완전 다른 사람처럼 빛남', likes:67, replies:[]}
+      ]},
+    { id:'f3', board:'자유게시판',
+      title:'교양 수업에 농구부 1학년 있는데 진짜 애기야',
+      preview:'근데 운동선수가 이렇게 밝고 해맑을 수가 있나.. 주변이 환해짐',
+      content:'교양 수업 듣는데 1학년 남자가 있거든요\n농구부인데 키도 엄청 크고\n\n근데 분위기가 완전 해맑음\n수업 시간에 교수님 질문에 자신있게 손 들고 틀렸는데도 헤헤 웃고 넘어가는 거 진짜 귀여워\n\n2학년 누나한테 존댓말 쓰고 밝게 인사하고\n그냥 보고 있으면 기분이 좋아지는 스타일',
+      author:'익명', time:'어제', views:312, likes:98, commentCount:2,
+      comments:[
+        { author:'익명', time:'어제', text:'혹시 ㅈㅌㅇ?? 해맑은 농구부면 바로 알 거 같은데ㅋㅋㅋ', likes:44,
+          replies:[{author:'글쓴이',time:'어제',text:'이름은 몰랐는데 맞을 것 같아요!'}]},
+        { author:'익명', time:'어제', text:'저 그 친구 같은 수업 들어본 적 있는데 진짜 열심히 함. 부상 있는데도 새벽 훈련 빠지지 않는대요', likes:67,
+          replies:[{author:'익명',time:'어제',text:'부상이 있어요?ㅠ'},{author:'익명',time:'어제',text:'근데 티 하나도 안 내잖아 그래서 더 대단한 듯'}]}
+      ]}
+  ],
+  ask:[
+    { id:'a1', board:'질문게시판',
+      title:'경영학원론 A+ 어떻게 받는 거예요?? 학점 관리 팁 좀',
+      preview:'선배님들 제발 도와주세요 첫 학기인데 너무 어렵습니다',
+      content:'경영학원론 처음 듣는 1, 2학번들 있나요?\n\n교수님이 시험 50% 참여 30% 과제 20%라고 하셨는데\n참여를 어떻게 올리는 건지 잘 모르겠어요\n\n수업 시간에 질문하면 참여 점수 올라가는 건가요??',
+      author:'익명', time:'3시간 전', views:234, likes:12, commentCount:4,
+      comments:[
+        { author:'익명', time:'2시간 전', text:'김ㅇㅇ 교수님이면 시험은 기본이고 참여도에서 갈림. 그냥 헛소리라도 한 번 더 하는 게 나음. 소극적으로 있으면 시험 다 맞아도 에제(A0)가 한계더라.', likes:45, replies:[]},
+        { author:'익명', time:'1시간 전', text:'과제 퀄리티보다 제출 시간이 중요함ㅋㅋ 이 교수님 일찍 내는 순서대로 점수 준다는 카더라 있음. 미리미리 해놔라.', likes:32,
+          replies:[{author:'글쓴이',time:'50분 전',text:'헐 제출 순서요?? 진짜 빡세네 정보 감사요ㅠㅠ'}]},
+        { author:'익명', time:'30분 전', text:'핑프냐? 강의평만 봐도 다 나오는구만ㅋㅋ 걍 매 수업마다 앞자리 앉아서 고개만 열심히 흔들어도 반은 감.', likes:28, replies:[]},
+        { author:'익명', time:'20분 전', text:'스터디 만들어요. 학점 잘 받는 사람들끼리 모이는 게 제일 빠름', likes:28, replies:[]}
+      ]},
+    { id:'a2', board:'질문게시판',
+      title:'동아리 들어갈 때 CC 될 수도 있다는 거 감안하고 들어가야 하나요',
+      preview:'동아리 내 커플이 생기면 분위기 어색해지는지 궁금해서요',
+      content:'밴드 동아리 들어가고 싶은데\n예전에 CC 때문에 동아리 망한 사례 들어서 좀 걱정이에요\n\n분위기 괜찮은 동아리는 사내 연애해도 크게 영향 없나요??\n아니면 처음부터 CC 안 할 각오로 들어가야 하나요',
+      author:'익명', time:'4시간 전', views:189, likes:8, commentCount:3,
+      comments:[
+        { author:'익명', time:'3시간 전', text:'케바케인데 커플이 사이 안 좋아지면 동아리 통째로 분위기 개망함. 예방이 최선', likes:55, replies:[]},
+        { author:'익명', time:'2시간 전', text:'그래도 좋은 사람 만나면 CC도 괜찮지 않나요? 동아리에서 만났다고 다 망하진 않으니까ㅠ', likes:67,
+          replies:[{author:'익명',time:'1시간 전',text:'낭만론자 등장 ㅋㅋ 근데 맞는 말이긴 함'}]},
+        { author:'익명', time:'1시간 전', text:'CC 안 하겠다고 다짐해도 동아리 가면 깨지는 경우 다반사임 ㅋㅋ 인간이 의지만으로 되는 게 아니야', likes:89,
+          replies:[{author:'익명',time:'50분 전',text:'ㅋㅋㅋㅋ 이게 정론이다'},{author:'익명',time:'40분 전',text:'팩트폭력ㅠ'}]}
+      ]}
+  ]
+};
+
+let currentPage = 'friend';
+let currentEtaTab = 'hot';
+let selectedChar = null;
+
+function switchTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  var page = document.getElementById('page-' + name);
+  var nav  = document.getElementById('nav-' + name);
+  if (page) page.classList.add('active');
+  if (nav)  nav.classList.add('active');
+  currentPage = name;
+  if (name === 'eta') renderEtaBoard(currentEtaTab);
+}
+
+function openOverlay(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+(function() {
+  var fl = document.getElementById('friend-list');
+  characters.forEach(function(char) {
+    if (char.id.indexOf('group') === 0) return;
+    var el = document.createElement('div');
+    el.className = 'friend-item';
+    el.innerHTML =
+      '<div class="f-avatar" style="background:' + char.color + '">' + char.initial + '</div>' +
+      '<div class="friend-info">' +
+        '<div class="friend-name">' + char.name +
+          (char.badgeText ? '<span class="char-badge ' + char.badgeClass + '">' + char.badgeText + '</span>' : '') +
+        '</div>' +
+        '<div class="friend-status">' + (char.status || '') + '</div>' +
+      '</div>' +
+      (char.music ? '<div class="music-badge">♫ ' + char.music.split(' - ')[0] + '</div>' : '');
+    el.addEventListener('click', (function(c) { return function() { openProfile(c); }; })(char));
+    fl.appendChild(el);
+  });
+})();
+
+(function() {
+  var cl = document.getElementById('chat-list');
+  var sorted = characters.slice().sort(function(a,b){ return (b.unread||0)-(a.unread||0); });
+  sorted.forEach(function(char) {
+    if (!char.preview && !char.unread) return;
+    var el = document.createElement('div');
+    el.className = 'chat-item';
+    el.innerHTML =
+      '<div class="c-avatar" style="background:' + char.color + '">' + char.initial + '</div>' +
+      '<div class="chat-info-area">' +
+        '<div class="chat-name-row">' +
+          '<span class="chat-name">' + char.name + '</span>' +
+          '<span class="chat-time">' + (char.lastTime||'') + '</span>' +
+        '</div>' +
+        '<div class="chat-msg-row">' +
+          '<span class="chat-last-msg">' + (char.preview||'') + '</span>' +
+          (char.unread > 0 ? '<span class="unread-badge">' + (char.unread > 99 ? '99+' : char.unread) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    el.addEventListener('click', (function(c) { return function() { openChat(c); }; })(char));
+    cl.appendChild(el);
+  });
+})();
+
+function openProfile(char) {
+  selectedChar = char;
+  var av = document.getElementById('p-avatar');
+  av.style.background = char.color;
+  av.textContent = char.initial;
+  document.getElementById('p-name').innerHTML = char.name +
+    (char.badgeText ? ' <span class="char-badge ' + char.badgeClass + '">' + char.badgeText + '</span>' : '');
+  document.getElementById('p-status').textContent = char.status || '';
+  openOverlay('profile-detail');
+}
+function openChatFromProfile() {
+  closeOverlay('profile-detail');
+  openChat(selectedChar);
+}
+
+function openChat(char) {
+  document.getElementById('room-title').textContent = char.name;
+  var content = document.getElementById('chat-messages');
+  content.innerHTML = '<div class="date-divider">2026년 3월 4일 화요일</div>';
+  (char.history || []).forEach(function(m) {
+    content.innerHTML += makeBubble(m.type, m.text, m.time, char, m.sender);
+  });
+  if ((char.newMsgs || []).length > 0) {
+    content.innerHTML += '<div class="read-divider">여기까지 읽으셨습니다</div>';
+    char.newMsgs.forEach(function(m) {
+      content.innerHTML += makeBubble('left', m.text, m.time, char, m.sender);
+    });
+  }
+  openOverlay('chat-room');
+  setTimeout(function() { content.scrollTop = content.scrollHeight; }, 30);
+}
+
+function makeBubble(type, text, time, char, sender) {
+  var name = sender || char.name.split(' ')[0];
+  if (type === 'left') {
+    return '<div class="msg-left">' +
+      '<div class="msg-p-img" style="background:' + char.color + '">' + char.initial + '</div>' +
+      '<div class="bubble-wrap">' +
+        '<span class="sender-name">' + name + '</span>' +
+        '<div style="display:flex;align-items:flex-end;">' +
+          '<div class="bubble bubble-left">' + text + '</div>' +
+          '<span class="msg-time">' + (time||'') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  return '<div class="msg-right">' +
+    '<div style="display:flex;align-items:flex-end;flex-direction:row-reverse;">' +
+      '<div class="bubble bubble-right">' + text + '</div>' +
+      '<span class="msg-time">' + (time||'') + '</span>' +
+    '</div>' +
+  '</div>';
+}
+
+function switchEtaTab(name) {
+  currentEtaTab = name;
+  ['hot','free','ask'].forEach(function(k) {
+    var el = document.getElementById('etab-' + k);
+    if (el) el.classList.toggle('active', k === name);
+  });
+  renderEtaBoard(name);
+}
+
+function renderEtaBoard(name) {
+  var body = document.getElementById('eta-body');
+  body.innerHTML = '';
+  (etaPosts[name] || []).forEach(function(post) {
+    var el = document.createElement('div');
+    el.className = 'eta-post';
+    el.innerHTML =
+      '<div class="eta-post-board">' + post.board + '</div>' +
+      '<div class="eta-post-title">' + post.title + '</div>' +
+      '<div class="eta-post-preview">' + post.preview + '</div>' +
+      '<div class="eta-post-meta">' +
+        '<span>' + post.author + '</span><span>·</span><span>' + post.time + '</span>' +
+        '<span style="flex:1"></span>' +
+        '<span>👁 ' + post.views + '</span>' +
+        '<span class="meta-like">♥ ' + post.likes + '</span>' +
+        '<span>💬 ' + post.commentCount + '</span>' +
+      '</div>';
+    el.addEventListener('click', (function(p) { return function() { openEtaDetail(p); }; })(post));
+    body.appendChild(el);
+  });
+}
+
+function openEtaDetail(post) {
+  document.getElementById('eta-detail-board').textContent = post.board;
+  var body = document.getElementById('eta-detail-body');
+  var commentsHTML = (post.comments || []).map(function(c) {
+    var repliesHTML = (c.replies||[]).map(function(r) {
+      return '<div class="reply-item">' +
+        '<div class="comment-header"><span class="comment-author">' + r.author + '</span><span class="comment-time">' + r.time + '</span></div>' +
+        '<div class="comment-text">' + r.text + '</div>' +
+      '</div>';
+    }).join('');
+    return '<div class="comment-item">' +
+      '<div class="comment-header"><span class="comment-author">' + c.author + '</span><span class="comment-time">' + c.time + '</span></div>' +
+      '<div class="comment-text">' + c.text + '</div>' +
+      '<div class="comment-actions"><span class="comment-action">답글</span><span class="comment-like">♥ ' + c.likes + '</span></div>' +
+      repliesHTML +
+    '</div>';
+  }).join('');
+  body.innerHTML =
+    '<div class="eta-detail-post">' +
+      '<div class="eta-detail-title">' + post.title + '</div>' +
+      '<div class="eta-detail-info">' +
+        '<span>' + post.author + '</span><span class="dot-sep"></span>' +
+        '<span>' + post.time + '</span><span class="dot-sep"></span>' +
+        '<span>조회 ' + post.views + '</span>' +
+      '</div>' +
+      '<div class="eta-detail-content">' + post.content.replace(/\n/g,'<br>') + '</div>' +
+      '<div class="eta-detail-actions">' +
+        '<div class="eta-action-btn liked">♥ ' + post.likes + '</div>' +
+        '<div class="eta-action-btn">💬 ' + post.commentCount + '</div>' +
+        '<div class="eta-action-btn">공유</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="comments-section">' +
+      '<div class="comments-title">댓글 ' + post.commentCount + '개</div>' +
+      commentsHTML +
+    '</div>';
+  body.scrollTop = 0;
+  openOverlay('eta-detail');
+}
+
+switchTab('friend');
+</script>
+</body>
+</html>
